@@ -15,6 +15,7 @@ app = Flask(__name__)
 def start(message):
     bot.send_message(message.chat.id, "salom quiz botiga xush kelibsiz! \n /quiz buyrug'ini yuboring va o'yinni boshlang!")
 
+
 def generate_questions():
     operation=random.choice(list(["+", "-", "X", "/"]))
     num1=random.randint(1, 100)
@@ -85,7 +86,7 @@ def webhook():
 
 if __name__ == '__main__':
     bot.remove_webhook()
-    bot.set_webhook(url='https://math-quiz-bot-faue.onrender.com/webhook')
+    bot.set_webhook(url='https://math-quiz-bot.onrender.com/webhook')
     app.run(host='0.0.0.0', port=int(os.environ.get('PORT', 5000)))
 
 
