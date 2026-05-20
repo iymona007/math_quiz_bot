@@ -1,3 +1,5 @@
+from email.mime import message
+
 import telebot
 from dotenv import load_dotenv
 import os
@@ -5,7 +7,7 @@ from telebot import types
 import random
 from flask import Flask, request
 
-correcti_answers = []
+correcti_answers = {}
 
 load_dotenv()
 bot = telebot.TeleBot(os.getenv("BOT_TOKEN"))
@@ -30,7 +32,7 @@ def generate_questions():
     elif operation == "/":
         answer = num1 / num2
 
-    questions = {f"{num1} {operation} {num2} = ?"}
+    questions = f"{num1} {operation} {num2} = ?"
     return questions, answer
 
 def quiz():
@@ -50,22 +52,20 @@ def quiz():
         else:
             markup.add(types.InlineKeyboardButton(str(answer), callback_data=f'wrong {answer}'))
     return questions, correct, markup
-    markup = types.InlineKeyboardMarkup(row_width=3)
-  
-    return markup
+
 
 @bot.message_handler(commands=['quiz'])
 def quiz_handler(message):
     question, correct, markup = quiz()
     message = bot.send_message(message.chat.id, question, reply_markup=markup)
 
-    correct_answers = [message.message_id] = correct
+    correct_answers = {message.message_id: correct}
 
 @bot.callback_query_handler(func=lambda call: True)
 def checking(call):
     message_id = call.message.message_id
 
-    if message_id not in correcti_answers:
+    if message_id in correcti_answers:
         if call.data.startswith('correct'):
             bot.answer_callback_query(call.id, "To'g'ri javob!")
         else:
@@ -74,7 +74,6 @@ def checking(call):
         quesations, correct, markup = quiz()
         message = bot.send_message(call.message.chat.id, quesations, reply_markup=markup)
         correcti_answers[message.message_id] = correct
-
 
 
 @app.route('/webhook', methods=['POST'])
