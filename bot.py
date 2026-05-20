@@ -75,6 +75,9 @@ def checking(call):
         message = bot.send_message(call.message.chat.id, quesations, reply_markup=markup)
         correcti_answers[message.message_id] = correct
 
+@app.route('/')
+def home():
+    return "Quiz bot ishlayapti!"
 
 @app.route('/webhook', methods=['POST'])
 def webhook():  
